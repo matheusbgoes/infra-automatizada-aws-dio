@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Site Estatico DIO - Versao Estabilizada'
+
+Resources:
+  MeuBucketSite:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      # Use um nome bem especifico para evitar o erro de 'already exists'
+      BucketName: !Sub 'dio-projeto-infra-automatizada-${AWS::AccountId}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+
+  BucketPolicy:
+    Type: 'AWS::S3::BucketPolicy'
+    Properties:
+      Bucket: !Ref MeuBucketSite
+      PolicyDocument:
+        Statement:
+          - Sid: PublicReadGetObject
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource: !Sub 'arn:aws:s3:::${MeuBucketSite}/*'
